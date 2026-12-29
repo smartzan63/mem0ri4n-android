@@ -26,6 +26,6 @@ jobs:
           python3 -I graph.py "$RUNNER_TEMP/graph.html"
           cargo test --locked --manifest-path memory/Cargo.toml
           for project in memory core; do
-            cargo fetch --locked --target aarch64-linux-android --manifest-path "$project/Cargo.toml"
+            cargo fetch --locked --manifest-path "$project/Cargo.toml"
           done
           python3 -I scripts/notices.py "$RUNNER_TEMP/NOTICE.txt"

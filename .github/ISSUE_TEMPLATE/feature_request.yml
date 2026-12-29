@@ -1,0 +1,30 @@
+name: Feature request
+description: Suggest a change to mem0ri4n for Android.
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: This request is public. Use fictional examples and leave out keys and private data.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do?
+      description: Describe where the current app gets in the way.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What would help?
+      description: Give an example of the result you want.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: What have you tried?
+  - type: textarea
+    id: access
+    attributes:
+      label: Would this change who can read or write data?
+      description: Mention any new folder permissions, clients, or providers the change would need.

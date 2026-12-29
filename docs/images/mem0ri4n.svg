@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="196" viewBox="0 0 1000 196" role="img" aria-labelledby="name">
+  <title id="name">mem0ri4n for Android</title>
+  <defs>
+    <linearGradient id="background" x2="1" y2=".3">
+      <stop stop-color="#161737"/><stop offset=".56" stop-color="#1D1D48"/><stop offset="1" stop-color="#123445"/>
+    </linearGradient>
+    <pattern id="grid" width="26" height="26" patternUnits="userSpaceOnUse">
+      <circle cx="13" cy="13" r="1.2" fill="#c6d9fc" opacity=".14"/>
+    </pattern>
+  </defs>
+  <rect width="1000" height="196" rx="26" fill="url(#background)"/>
+  <rect x="540" width="448" height="196" fill="url(#grid)"/>
+  <g transform="translate(22 22) scale(1.48)" fill="none" stroke-width="8" stroke-linecap="round">
+    <path stroke="#9584FF" d="M29,62 L51,75 Q54,77 57,75 L79,62"/>
+    <path stroke="#58E4D7" d="M29,50.5 L51,63.5 Q54,65.5 57,63.5 L79,50.5"/>
+    <path fill="#F4F4FF" fill-rule="evenodd" d="M28,42 Q24,39.5 28,37 L51,24 Q54,22 57,24 L80,37 Q84,39.5 80,42 L57,55 Q54,57 51,55 Z M44,39.5 Q52,38 54,30 Q56,38 64,39.5 Q56,41 54,49 Q52,41 44,39.5 Z"/>
+  </g>
+  <g font-family="Roboto, Arial, sans-serif">
+    <text x="191" y="106" fill="#f7f8ff" font-size="67" font-weight="700" letter-spacing="-2">mem0ri4n</text>
+    <text x="195" y="145" fill="#66e5d7" font-size="21" font-weight="600" letter-spacing="4">FOR ANDROID</text>
+  </g>
+  <g fill="none" stroke-width="2.4" stroke-linejoin="round">
+    <path stroke="#8179d4" d="M607 110 670 49 724 113 665 156 607 110 M670 49 803 75 724 113 835 154 803 75 875 35"/>
+    <path stroke="#46bbae" d="M724 113 803 75 899 114 835 154 724 113 M899 114 875 35 943 60 M899 114 946 155"/>
+    <circle cx="803" cy="75" r="31" stroke="#55e1d3" opacity=".27"/>
+    <circle cx="724" cy="113" r="23" stroke="#b09bff" opacity=".4"/>
+  </g>
+  <g fill="#b9acff">
+    <circle cx="607" cy="110" r="6"/><circle cx="670" cy="49" r="10"/><circle cx="665" cy="156" r="7"/><circle cx="724" cy="113" r="13"/>
+  </g>
+  <g fill="#58e4d7">
+    <circle cx="803" cy="75" r="19"/><circle cx="899" cy="114" r="11"/><circle cx="835" cy="154" r="8"/><circle cx="946" cy="155" r="5"/>
+  </g>
+  <g fill="#f4f4ff"><circle cx="875" cy="35" r="7"/><circle cx="943" cy="60" r="5"/></g>
+</svg>
