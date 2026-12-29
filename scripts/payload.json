@@ -1,0 +1,16 @@
+{
+  "libllama.so": "087f1b8082f1fb2b92aab975c9c5b00c71fff00a3d0bf59549d8b2c4b7e6c4b0",
+  "nomic-q8.gguf": "3e24342164b3d94991ba9692fdc0dd08e3fd7362e0aacc396a9a5c54a544c3b7",
+  "snapdragon/libfast.so": "2181e303d16ff2acb5f098432f9700f38db9c90be15025fba7f30440c1d0f1f5",
+  "snapdragon/libggml-base.so": "3e9618213ea6bc7d5b713356eb73bc7c5a2aa3ba96c7bff0679c9e63718a086d",
+  "snapdragon/libggml-cpu.so": "16f499ae2028483378e46ee5da911b3bf1d826e6d396bfc17897aca6b21450fc",
+  "snapdragon/libggml-hexagon.so": "eb37e3c4f5f0661d5b52dcc2b5db4dae75607d80f1408da3526503865bc9d57d",
+  "snapdragon/libggml-htp-v81.so": "3e1a3106d8730cf1f27f2b58277d0230b41988576bf6ed1bd69edf46754a0c2d",
+  "snapdragon/libggml-opencl.so": "c0565bca5066e6d32980999e45f644a048683889d5263b02a6974427992d38ef",
+  "snapdragon/libggml-rpc.so": "0e42667a460a3b385d8082afaf9121602a56e997ab82bafeaebf1123f89cd9f0",
+  "snapdragon/libggml.so": "768de951860faf4f9b756e5f89b2a07233fe1e64ca355a5afd3d10d457ddeff9",
+  "snapdragon/libllama-common.so": "64d8d2b16529f6e09534bdcc2705ab0270c92b8ad42de6edbde937565bee4276",
+  "snapdragon/libllama-server-impl.so": "11e5eafb1d41a42972cd4f3b8f3cd5b331e93967258ec83a91bf39358c199e20",
+  "snapdragon/libllama.so": "b8b36f6b525ab89d897fd42cf2c41f967401b8b046358f999c7e9df2d7a277cf",
+  "snapdragon/libmtmd.so": "0e625eee590c8ddce756a0a5eaba14373a0456f60dcb7e99628cf618a377bd1f"
+}

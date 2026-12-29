@@ -1,0 +1,14 @@
+/core/
+/out/
+/payload/
+/target/
+**/target/
+**/__pycache__/
+*.apk
+*.key
+*.p12
+*.jks
+*.gguf
+*.so
+*.db*
+profile.json

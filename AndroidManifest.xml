@@ -1,0 +1,26 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="org.localmemory.mem0ri4n" android:versionCode="20" android:versionName="0.8.5">
+    <uses-sdk android:minSdkVersion="29" android:targetSdkVersion="34" />
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE"/>
+    <permission android:name="org.localmemory.mem0ri4n.BIND_ENGINE" android:protectionLevel="signature"/>
+    <uses-permission android:name="NANO_PACKAGE.NOMIC"/>
+    <queries><package android:name="NANO_PACKAGE"/><package android:name="org.localmemory.mem0ri4n"/><package android:name="PEER_PACKAGE"/></queries>
+    <application android:label="mem0ri4n" android:icon="@drawable/icon" android:allowBackup="false" android:networkSecurityConfig="@xml/network"
+        android:extractNativeLibs="true" android:theme="@android:style/Theme.Material.Light.NoActionBar">
+        <uses-native-library android:name="libOpenCL.so" android:required="false"/>
+        <uses-native-library android:name="libcdsprpc.so" android:required="false"/>
+        <activity android:name="org.localmemory.shell.Pair" android:exported="true" android:excludeFromRecents="true"/>
+        <activity android:name="org.localmemory.shell.Main" android:exported="true" android:launchMode="singleTop"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity>
+        <service android:name="org.localmemory.shell.Engine" android:exported="true" android:permission="org.localmemory.mem0ri4n.BIND_ENGINE" android:foregroundServiceType="specialUse">
+            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="On-device memory queries from authenticated local clients"/>
+        </service>
+    </application>
+</manifest>

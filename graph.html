@@ -1,0 +1,124 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-SCRIPT_HASH'; style-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Memory graph</title>
+<style>
+/* console-css */
+body{padding:0 12px 32px;overflow-wrap:anywhere}
+header{display:flex;align-items:center;gap:8px;margin:12px 0 8px}
+.gq{flex:1;min-width:0;font-size:16px;padding:10px 12px;border-radius:12px;background:var(--bg2)}
+button,select{font:inherit;color:var(--ink);background:var(--bg2);border:1px solid var(--line);border-radius:11px;min-height:42px;padding:4px 11px}
+#gcount{font-size:13px;color:var(--ink2);margin:7px 2px 11px;font-variant-numeric:tabular-nums}
+.graphbox{border-radius:16px}
+.graphbar{gap:7px;padding:8px}
+.graphbar select{font:13px system-ui;margin:0;padding:4px;min-height:36px}
+#src{min-width:0;max-width:48%;flex:1}
+.legend{overflow-x:auto;flex-wrap:nowrap;padding:0 10px 8px}
+.lg{min-height:30px;white-space:nowrap}
+.crumbs{padding:10px 12px;line-height:1.55}
+.crumbs .readout{display:none}
+.graphwrap{grid-template-columns:minmax(0,1fr)}
+#graph{height:clamp(290px,49vh,540px)}
+.controls{display:flex;align-items:center;justify-content:center;gap:6px;padding:6px 6px 10px}
+.controls button{font-size:14px;min-width:42px}
+#plus,#minus{font-size:20px}
+.detail{border:0;border-top:1px solid var(--line);padding:12px;max-height:none;min-width:0}
+.detail .nb .nbi{padding:12px;font-size:14px}
+.detail .tag.go,.pager button{padding:9px}
+.detail .meta{overflow-wrap:anywhere}
+@media(min-width:710px){.graphwrap{grid-template-columns:minmax(0,1fr) 300px}.detail{border-left:1px solid var(--line);max-height:70vh}#graph{height:60vh}}
+</style>
+<header>
+<input type="search" class="gq" id="q" aria-label="Search memories and sections" placeholder="Search memories and sections" enterkeyhint="search">
+<button id="go">Search</button>
+</header>
+<div id="gcount" role="status">Loading topics…</div>
+<div class="graphbox">
+<div class="graphbar">
+<select id="topn" aria-label="Topics shown"><option value="25">25 topics</option><option value="40">40 topics</option><option value="80">80 topics</option><option value="150">150 topics</option></select>
+<select id="src" aria-label="Source"><option value="all">All sources</option><option value="memories">Memories</option></select>
+<button id="reset">Refresh</button>
+</div>
+<div id="legend" class="legend"></div>
+<nav id="crumbs" class="crumbs" aria-label="Graph level"></nav>
+<div class="graphwrap">
+<div><canvas id="graph" aria-label="Tap a circle to explore, pinch to zoom, drag to move"></canvas>
+<div class="controls">
+<button id="minus" aria-label="Zoom out">−</button><button id="fit">Fit</button>
+<button id="plus" aria-label="Zoom in">+</button><button id="items">Details ↓</button>
+</div></div>
+<div class="detail" id="detail"></div>
+</div></div>
+<script>
+const MODE="p", MULTI=false, EPNAME={p:"Local"}, modeEps=()=>["p"];
+let readout="";
+async function api(name,params){
+  const r=await fetch("/console/api/"+name+"?"+new URLSearchParams(params),{cache:"no-store",credentials:"omit"});
+  if(!r.ok)throw Error(r.status===503?"Start the local service and reopen the graph.":"Could not load this view. Try Refresh.");
+  return r.json();
+}
+/* console-js */
+function zoomAt(x,y,scale,dx=0,dy=0){
+  const point=toWorld(x,y);
+  autoFit=false;
+  view.k=Math.max(fitK*.55,Math.min(10,view.k*scale));
+  view.x=x+dx-W/2-point.x*view.k;
+  view.y=y+dy-H/2-point.y*view.k;
+  draw();
+}
+const fingers=new Map();
+let down=null;
+const pos=e=>{const b=canvas.getBoundingClientRect();return {x:e.clientX-b.left,y:e.clientY-b.top}};
+function span(){
+  const [a,b]=fingers.values();
+  return {x:(a.x+b.x)/2,y:(a.y+b.y)/2,d:Math.max(1,Math.hypot(a.x-b.x,a.y-b.y))};
+}
+canvas.addEventListener("pointerdown",e=>{
+  canvas.setPointerCapture(e.pointerId);
+  const p=pos(e);
+  fingers.set(e.pointerId,p);
+  down=fingers.size===1?{...p,node:pick(p.x,p.y)}:null;
+  dragNode=null;
+});
+canvas.addEventListener("pointermove",e=>{
+  const last=fingers.get(e.pointerId);
+  if(!last)return;
+  const before=fingers.size===2?span():null, p=pos(e);
+  fingers.set(e.pointerId,p);
+  if(before){
+    const after=span();
+    zoomAt(before.x,before.y,after.d/before.d,after.x-before.x,after.y-before.y);
+  }else if(down){
+    if(!down.moved && Math.hypot(p.x-down.x,p.y-down.y)<7)return;
+    down.moved=true;
+    autoFit=false;
+    if(down.node && !down.node.fixed){
+      dragNode=down.node; Object.assign(dragNode,toWorld(p.x,p.y));
+      if(reduced)draw();else reheat(.25);
+    }else{
+      view.x+=p.x-last.x;view.y+=p.y-last.y;draw();
+    }
+  }
+});
+function release(e){
+  if(!fingers.delete(e.pointerId))return;
+  const tap=down&&!down.moved&&e.type==="pointerup"?down.node:null;
+  down=null;dragNode=null;
+  if(tap&&!busy){
+    if(L.kind==="file"&&tap.sec){panelHot(tap);$("#detail .hot")?.scrollIntoView({block:"center"});}
+    else openNode(tap);
+  }
+}
+for(const type of ["pointerup","pointercancel","lostpointercapture"])canvas.addEventListener(type,release);
+$("#fit").onclick=()=>{autoFit=true;fit();draw()};
+$("#plus").onclick=()=>zoomAt(W/2,H/2,1.4);
+$("#minus").onclick=()=>zoomAt(W/2,H/2,1/1.4);
+$("#items").onclick=()=>$("#detail").scrollIntoView({behavior:"smooth"});
+$("#reset").onclick=()=>{if(!busy){$("#q").value="";hiddenCats.clear();openTop()}};
+$("#go").onclick=()=>{const q=$("#q").value.trim();if(q){$("#q").blur();openSearch(q)}};
+$("#q").addEventListener("keydown",ev=>{if(ev.key==="Enter")ev.target.blur()});
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>draw());
+function graphBack(){if(L.kind==="top")return false;up();return true}
+openTop();
+</script>

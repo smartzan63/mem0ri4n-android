@@ -1,0 +1,16 @@
+{
+  "cpu/libcpu.so": "db82377125f69e87c06b402bba1af072e2a4c4cc9945946e4d6378cc213a84d7",
+  "cpu/libggml-base.so": "0b718376c647586f92c1d935bea71f354e96cea490af0ca429cba94ec6221181",
+  "cpu/libggml-cpu-android_armv8.0_1.so": "bd4baed9e19699329ac71e44420ba249263d2eadb0f42357c10c597bcde316cd",
+  "cpu/libggml-cpu-android_armv8.2_1.so": "406334c7d83c823d5232247c1a80e073d540cf45ba00660eb1269ddecdf1b61c",
+  "cpu/libggml-cpu-android_armv8.2_2.so": "44b71982c2c69004b43a8f3e3aa6962c4dd9160fb7872bd02c2731eea9a7e7d4",
+  "cpu/libggml-cpu-android_armv8.6_1.so": "239e46d0fb781ffea8c3b25a45eab934f880967760e1f2803db5b02f843f3f67",
+  "cpu/libggml-cpu-android_armv9.0_1.so": "c541a254382a35e98eb7520cdeef0b6fc42613a23f52aa041bbb6f834cc0974a",
+  "cpu/libggml-cpu-android_armv9.2_1.so": "54f53280f70ecba44933f5e6c52f146af8d1614146052bf26c2a0d376aae0eb0",
+  "cpu/libggml-cpu-android_armv9.2_2.so": "a26503618f78c413ca363ee65b2fcc6ab0ffe86dc634343c6e18b9b468aa9415",
+  "cpu/libggml.so": "73648b45456d2b5045ec0a74cebeaf17dd3dd0cee8a6f0b6d3abab140be14820",
+  "cpu/libllama-common.so": "5ddfe89259004cc94752e6e2a17ec62beeea10c0cb54bda1011e9e0c74aee36c",
+  "cpu/libllama-server-impl.so": "54518023822cd5a44564ee7c57bc8f8af9091c9841314a37f7741e427dd748d9",
+  "cpu/libllama.so": "8823516e897653d13cd72ffc8b198e60b408549e820639919456933f98fbf8f5",
+  "cpu/libmtmd.so": "c28dcb863a5d2d190b6450c159fc4ab1c62ed271d66bc5dda647ee99a8c607e4"
+}
