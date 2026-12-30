@@ -17,4 +17,4 @@ Keep keys, signing files, real notes, and database copies out of the report. If 
 
 ## Local access
 
-Review the [privacy guide](docs/privacy.md) and [client setup](docs/build.md#connect-from-a-linux-shell) before connecting an app. Both client keys grant read access to the indexed folders and enabled personal imports. Stopping the service leaves the keys valid for the next start. The app has no key revocation control.
+Review the [privacy guide](docs/privacy.md) and [client setup](docs/build.md#connect-from-a-linux-shell) before connecting an app. Both client keys grant read access to the folders shared with that client and to enabled personal imports. Stopping the service leaves the keys valid for the next start. The app has no key revocation control.

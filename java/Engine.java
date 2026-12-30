@@ -17,7 +17,7 @@ public final class Engine extends Service {
     static volatile String status = "Stopped";
     static volatile boolean active, settingsAction;
     private volatile Process child;
-    private volatile boolean stopping;
+    private volatile boolean stopping, restarting;
     private static final String CHANNEL = "runtime";
     static final String PAIRED_CHANNEL = "paired_memory";
     private static volatile boolean promotionDenied;
@@ -81,6 +81,9 @@ public final class Engine extends Service {
             manual=true;
             temporaryMemory=boundOnly=false;
             update(status);
+        } else if ("restart".equals(mode)) {
+            if(active&&!settingsAction&&!stopping)restart();
+            else if(!active)stopSelf();
         } else if (Transfer.busy() && !active) {
             stopSelf();
         } else if (!active && ("run".equals(mode) || "check".equals(mode))) {
@@ -89,6 +92,21 @@ public final class Engine extends Service {
             launch(mode);
         }
         return manual&&!settingsAction&&!stopping ? START_STICKY : START_NOT_STICKY;
+    }
+    /** New process, same service: the paired client stays bound and sees STARTING, then READY. */
+    private void restart(){
+        failures=0;
+        if(retry!=null){
+            main.removeCallbacks(retry);
+            retry.run();
+            return;
+        }
+        restarting=true;
+        ready=false;
+        signal(MemoryLink.STARTING);
+        update("Restarting…");
+        Process p=child;
+        if(p!=null)new Thread(()->shutdown(p)).start();
     }
     private void launch(String mode){
         settingsAction=!"run".equals(mode);
@@ -103,8 +121,8 @@ public final class Engine extends Service {
         new Thread(()->supervise(mode)).start();
     }
     private void prepareModel() throws Exception {
-        File model = new File(getFilesDir(),"nomic-q8.gguf");
-        if (model.length() == 146146432L) return;
+        File model = new File(getFilesDir(),"eg2-q4.gguf");
+        if (model.length() == 175673856L) return;
         File tmp = new File(getFilesDir(),"model.part");
         MessageDigest sha = MessageDigest.getInstance("SHA-256");
         try (InputStream in = getAssets().open(model.getName()); FileOutputStream out = new FileOutputStream(tmp)) {
@@ -116,12 +134,13 @@ public final class Engine extends Service {
             out.getFD().sync();
         }
         String digest = String.format("%064x",new java.math.BigInteger(1,sha.digest()));
-        if (!digest.equals("3e24342164b3d94991ba9692fdc0dd08e3fd7362e0aacc396a9a5c54a544c3b7") || !tmp.renameTo(model))
+        if (!digest.equals("ea905fd08e8061db77a0031cbb5096d459d7cfd2bdd0ad2ba66e483f16719493") || !tmp.renameTo(model))
             throw new IOException("Model preparation failed");
     }
     private void supervise(String mode) {
         String result = "Stopped";
         SharedNomic shared = null;
+        FolderList folders;
         HomeIndex index = null;
         boolean profileError = false;
         try {
@@ -132,7 +151,7 @@ public final class Engine extends Service {
             ProcessBuilder pb = new ProcessBuilder(lib+"/libengine.so",lib,data.getAbsolutePath(),mode);
             pb.directory(data);
             try {
-                IndexScopes.configure(this,pb);
+                folders = IndexScopes.configure(this,pb);
             } catch (IOException invalidProfile) {
                 profileError = true;
                 result = invalidProfile.getMessage();
@@ -153,7 +172,7 @@ public final class Engine extends Service {
             pb.environment().put("TMPDIR",getCacheDir().getAbsolutePath());
             pb.redirectError(ProcessBuilder.Redirect.to(new File("/dev/null")));
             child = pb.start();
-            if (stopping || (shared!=null && shared.lost())) child.getOutputStream().close();
+            if (stopping || restarting || (shared!=null && shared.lost())) child.getOutputStream().close();
             String last = "";
             try (BufferedReader in = new BufferedReader(new InputStreamReader(child.getInputStream()))) {
                 for (String line; (line=in.readLine())!=null;) {
@@ -161,11 +180,12 @@ public final class Engine extends Service {
                         if(!stopping)shared.wake();
                         continue;
                     }
-                    if (!stopping && !line.trim().isEmpty()) {
+                    if (!stopping && !restarting && !line.trim().isEmpty()) {
                         last = line;
                         update(last);
                         if(mode.equals("run") && index==null && last.startsWith("Ready on ")){
-                            main.post(()->{if(!stopping&&!destroyed){ready=true;readySince=android.os.SystemClock.elapsedRealtime();signal(MemoryLink.READY);}});
+                            IndexScopes.started(this,folders);
+                            main.post(()->{if(!stopping&&!restarting&&!destroyed){ready=true;readySince=android.os.SystemClock.elapsedRealtime();signal(MemoryLink.READY);}});
                             try{index=new HomeIndex(this);}
                             catch(Exception e){HomeIndex.status="Folder reader unavailable · "+e.getClass().getSimpleName();}
                         }
@@ -181,12 +201,19 @@ public final class Engine extends Service {
             Process p = child;
             if (p != null && p.isAlive()) shutdown(p);
             child = null;
+            IndexScopes.stopped();
             if(shared!=null)shared.close();
             if (index != null) try {index.close();} catch (IOException ignored) {}
             final String end = result;
             final boolean retryAllowed = !profileError && "run".equals(mode);
             main.post(() -> {
                 ready=false;
+                boolean again=restarting;
+                restarting=false;
+                if(again&&retryAllowed&&!destroyed&&!stopping&&(manual||client!=null)){
+                    launch("run");
+                    return;
+                }
                 if(retryAllowed&&!destroyed&&!stopping&&(manual||client!=null)){
                     if(readySince>0&&android.os.SystemClock.elapsedRealtime()-readySince>=60_000)failures=0;
                     long delay=recoveryDelay(failures++);
@@ -255,7 +282,7 @@ public final class Engine extends Service {
             byte[] key=Files.readAllBytes(new File(getFilesDir(),"claw.key").toPath());
             paired=MessageDigest.isEqual(MemoryLink.digest(key),msg.getData().getByteArray("proof"));
         }catch(Exception unavailable){ /* Never generate or change a key on bind. */ }
-        if(!paired||Transfer.busy()||stopping){
+        if(!paired||(Transfer.busy()&&!active)||stopping){
             try{msg.replyTo.send(Message.obtain(null,MemoryLink.OFFLINE));}catch(RemoteException ignored){}
             return true;
         }

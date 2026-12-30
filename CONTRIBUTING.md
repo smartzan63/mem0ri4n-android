@@ -36,7 +36,7 @@ The [CI workflow](.github/workflows/ci.yml) also generates the graph page and co
 
 Follow the [build and setup guide](docs/build.md) to build the APK. For changes to indexing or search, run the self-check and index a test folder. Report the device model, Android version, and backend shown by the self-check.
 
-For a folder replacement fix, try two folders with the same name under different parents. Give each folder a unique phrase. After replacement and indexing, check that only the second phrase appears in search results.
+For a folder replacement fix, try two folders under different parents. Give each folder a unique phrase. After replacement and indexing, check that only the second phrase appears in search results.
 
 ## Open a pull request
 

@@ -1,13 +1,11 @@
 // Bind the shared folder indexer to this service's two local workers.
+use crate::{MODEL, PREFIX};
 use anyhow::{Result, ensure};
 use mem0ri4n::{
     embedding::{Embedder, OpenAiCompatProvider},
     repo_index::index_documents,
     repo_remote::RemoteStore,
 };
-
-const MODEL: &str = "nomic-embed-text";
-const PREFIX: &str = "search_document: ";
 
 pub fn run(
     scope: &str,
@@ -38,7 +36,7 @@ pub fn run(
                 MODEL.into(),
                 Some(token.into()),
             )
-            .with_prefixes(PREFIX.into(), "search_query: ".into());
+            .with_prefixes(PREFIX.into(), "task: search result | query: ".into());
             let embedder = Embedder::new(Box::new(provider));
             index_documents(
                 &store,

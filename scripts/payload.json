@@ -1,6 +1,6 @@
 {
   "libllama.so": "087f1b8082f1fb2b92aab975c9c5b00c71fff00a3d0bf59549d8b2c4b7e6c4b0",
-  "nomic-q8.gguf": "3e24342164b3d94991ba9692fdc0dd08e3fd7362e0aacc396a9a5c54a544c3b7",
+  "eg2-q4.gguf": "ea905fd08e8061db77a0031cbb5096d459d7cfd2bdd0ad2ba66e483f16719493",
   "snapdragon/libfast.so": "2181e303d16ff2acb5f098432f9700f38db9c90be15025fba7f30440c1d0f1f5",
   "snapdragon/libggml-base.so": "3e9618213ea6bc7d5b713356eb73bc7c5a2aa3ba96c7bff0679c9e63718a086d",
   "snapdragon/libggml-cpu.so": "16f499ae2028483378e46ee5da911b3bf1d826e6d396bfc17897aca6b21450fc",

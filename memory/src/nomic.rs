@@ -163,10 +163,8 @@ pub(crate) fn launch(
         .env("LLAMA_API_KEY", embed)
         .args([
             "-m",
-            "nomic-q8.gguf",
+            "eg2-q4.gguf",
             "--embedding",
-            "--pooling",
-            "mean",
             "-c",
             "2048",
             "-b",
@@ -189,7 +187,7 @@ pub(crate) fn launch(
             let mut reader = BufReader::new(stderr);
             let (mut layers, mut htp) = (false, false);
             for line in reader.by_ref().lines().map_while(Result::ok) {
-                layers |= line.contains("offloaded 13/13 layers");
+                layers |= line.contains("offloaded 25/25 layers");
                 htp |= line.contains("HTP0 model buffer size");
                 if layers && htp {
                     let _ = tx.send(());

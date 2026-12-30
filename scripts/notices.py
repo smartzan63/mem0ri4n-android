@@ -43,7 +43,7 @@ def write(target):
             ("llama.cpp b13171", "third-party/llama.cpp.txt"),
             ("cpp-httplib", "third-party/cpp-httplib.txt"),
             ("JSON for Modern C++", "third-party/LICENSE-jsonhpp.txt"),
-            ("Nomic Embed Text v1.5 Q8_0 (nomic-ai/nomic-embed-text-v1.5-GGUF)",
+            ("EmbeddingGemma 2 UD-Q4_K_XL (unsloth/embeddinggemma-2-GGUF)",
              "third-party/Apache-2.0.txt"),
         ]:
             print(title, Path(path).read_text(encoding="utf-8"), sep="\n\n", file=out)

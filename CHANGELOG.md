@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+Version 0.10.0 (22).
+
+- Manage 1 to 16 folders in the app: add, rename, remove, and choose which client can read each one. An upgrade keeps the existing folders, their indexes and both client keys. The build profile only fills the list of a new installation, now with one folder.
+- Restart the service from the app to apply folder changes. A paired client stays connected to the Android service.
+- Export the index of one folder and import it on another device with the same model.
+- Save a checked backup of the database and restore it. The previous database stays until the next successful start.
+- Use EmbeddingGemma 2 Q4 instead of Nomic. The first start computes the vectors of saved memories again. Index the folders afterwards.
+- Rank search results with 0.9 semantic and 0.1 keyword weight.
 - Fetch the full locked dependency graphs before collecting Android license notices offline in CI.
 - Add a first-search example, build instructions, access rules, architecture notes and a guide to reading the resource charts.
 

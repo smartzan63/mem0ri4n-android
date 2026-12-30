@@ -119,8 +119,9 @@ final class FolderReader implements Closeable {
             for (String part : relative.split("/", -1))
                 if (!validName(part)) throw new RequestError("Invalid path component");
         } else if (op.equals("read")) throw new RequestError("Expected a file");
-        HomeIndex.Slot slot = HomeIndex.Slot.find(req.getString("scope"));
-        String selected = app.getSharedPreferences("prefs", 0).getString(slot.tree, null);
+        FolderList.Folder folder = IndexScopes.list(app).find(req.getString("scope"));
+        if (folder == null) throw new RequestError("Unknown folder");
+        String selected = folder.tree;
         if (selected == null) throw new RequestError("Choose a folder first");
         if (!HomeIndex.id(selected).equals(req.getString("tree")))
             throw new RequestError("Folder selection changed. Retry indexing.");

@@ -3199,11 +3199,17 @@ index 1498eaa..b13ce55 100644
          .await?;
          Ok(())
 diff --git a/src/server.rs b/src/server.rs
-index 644b111..736540c 100644
+index 644b111..ba3029c 100644
 --- a/src/server.rs
 +++ b/src/server.rs
-@@ -2433,7 +2433,7 @@ fn tool_definitions() -> Value {
-                 0.3 * keyword (FTS5 bm25). Returns scored results, best first. \
+@@ -2429,11 +2429,11 @@ fn tool_definitions() -> Value {
+         },
+         {
+             "name": "search",
+-            "description": "Hybrid search over stored memories: 0.7 * semantic (embedding cosine) + \
+-                0.3 * keyword (FTS5 bm25). Returns scored results, best first. \
++            "description": "Hybrid search over stored memories: 0.9 * semantic (embedding cosine) + \
++                0.1 * keyword (FTS5 bm25). Returns scored results, best first. \
                  min_similarity gates the SEMANTIC score only: any positive value also drops \
                  keyword-only hits (their semantic score is 0). \
 -                source: \"repo\" searches the read-only repo index instead (markdown sections of \
@@ -3638,3 +3644,40 @@ index 0000000..ac5d797
 +        assert_eq!(graph.mentions("Android, Android!"), ["os"]);
 +    }
 +}
+diff --git a/src/domain.rs b/src/domain.rs
+index 42d7603..1185ca9 100644
+--- a/src/domain.rs
++++ b/src/domain.rs
+@@ -65,7 +65,7 @@ pub struct Memory {
+ #[derive(Debug, Clone, Serialize)]
+ pub struct SearchResult {
+     pub memory: Memory,
+-    /// 0.7 * semantic + 0.3 * keyword, each side in [0, 1].
++    /// 0.9 * semantic + 0.1 * keyword, each side in [0, 1].
+     pub score: f32,
+     pub semantic_score: f32,
+     pub keyword_score: f32,
+diff --git a/src/search.rs b/src/search.rs
+index 0fc58c2..47572a8 100644
+--- a/src/search.rs
++++ b/src/search.rs
+@@ -4,7 +4,7 @@
+ //! deliberate — no ANN index, no sqlite-vec). Keyword side: FTS5 bm25 via
+ //! `Store::keyword_search`.
+ //!
+-//! Scoring: final = 0.7 * semantic + 0.3 * keyword, each side in [0, 1]:
++//! Scoring: final = 0.9 * semantic + 0.1 * keyword, each side in [0, 1]:
+ //! - semantic: cosine similarity clamped to [0, 1] (embeddings are L2-normalized).
+ //! - keyword: bm25 ranks mapped to [0, 1] within the candidate set (best rank -> 1.0,
+ //!   worst -> small positive). A memory absent from one side contributes 0 there.
+@@ -20,8 +20,8 @@ use crate::storage::Store;
+ use anyhow::Result;
+ use std::collections::{BTreeSet, HashMap};
+ 
+-pub const SEMANTIC_WEIGHT: f32 = 0.7;
+-pub const KEYWORD_WEIGHT: f32 = 0.3;
++pub const SEMANTIC_WEIGHT: f32 = 0.9;
++pub const KEYWORD_WEIGHT: f32 = 0.1;
+ 
+ impl std::fmt::Debug for SearchParams {
+     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {

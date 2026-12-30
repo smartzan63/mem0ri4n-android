@@ -5,8 +5,8 @@
 | Configuration | What runs on the phone | What to check |
 | --- | --- | --- |
 | Standalone CPU | The app starts the bundled ARM64 llama.cpp worker | Run self-check and look for CPU in the result. |
-| Optional Snapdragon | The worker tries Hexagon and can fall back to CPU during startup | Check the reported backend. The NPU path checks for an HTP buffer and 13 of 13 layers offloaded. |
-| Shared Nomic | A trusted companion app serves embeddings | Include the provider process when measuring memory. The app's charts cannot account for it. |
+| Optional Snapdragon | The worker tries Hexagon and can fall back to CPU during startup | Check the reported backend. The NPU path checks for an HTP buffer and 25 of 25 layers offloaded. |
+| Shared model | A trusted companion app serves embeddings | Include the provider process when measuring memory. The app's charts cannot account for it. |
 
 The default [build](build.md) includes the CPU runtime. The other configurations require additional files or a separate provider. A device with a supported chip still needs the matching runtime.
 
@@ -18,9 +18,13 @@ CPU usage is processor time divided by elapsed time. One fully busy core corresp
 
 The [standalone gateway](../memory/src/idle.rs) can release the model after 30 seconds of inactivity. The server stays available. A search that needs embeddings can take longer while the model loads again.
 
+## Move an index instead of computing it
+
+The first index run spends most of its time on vectors. A faster phone can do that work: export the index of a folder there and import it on the slower phone. Index now then computes vectors only for text that differs. Both apps need the same embedding model.
+
 ## Size of the CPU build
 
-The reference unsigned ARM64 APK for [0.8.5 source](https://github.com/smartzan63/mem0ri4n-android/commit/5820f068a3597e1de604397a404b57e6db13a9ee) measured 189.7 MiB. The table uses uncompressed ZIP entry sizes, rounded independently. The APK also includes alignment padding and ZIP metadata.
+The reference unsigned ARM64 APK for [0.8.5 source](https://github.com/smartzan63/mem0ri4n-android/commit/5820f068a3597e1de604397a404b57e6db13a9ee) measured 189.7 MiB. This version used the Nomic model. The table uses uncompressed ZIP entry sizes, rounded independently. The APK also includes alignment padding and ZIP metadata.
 
 | Contents | MiB |
 | --- | ---: |

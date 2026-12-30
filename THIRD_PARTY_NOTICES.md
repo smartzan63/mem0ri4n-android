@@ -8,7 +8,7 @@ The Android app uses the [MIT license](LICENSE.md). The build fetches the core, 
 | llama.cpp | [b13171 Android ARM64 binaries](https://github.com/ggml-org/llama.cpp/releases/tag/b13171) | [MIT](third-party/llama.cpp.txt) |
 | cpp-httplib | [llama.cpp vendor copy](https://github.com/ggml-org/llama.cpp/tree/88405c1afe4557e6e90e078650d94d61a3a568aa/vendor/cpp-httplib) | [MIT](third-party/cpp-httplib.txt) |
 | JSON for Modern C++ | [llama.cpp vendor license](https://github.com/ggml-org/llama.cpp/blob/88405c1afe4557e6e90e078650d94d61a3a568aa/licenses/LICENSE-jsonhpp) | [MIT](third-party/LICENSE-jsonhpp.txt) |
-| Nomic Embed Text v1.5 | [Nomic AI, Q8_0 GGUF](https://huggingface.co/nomic-ai/nomic-embed-text-v1.5-GGUF/tree/0188c9bf409793f810680a5a431e7b899c46104c) | [Apache License 2.0](third-party/Apache-2.0.txt) |
+| EmbeddingGemma 2 | [Unsloth, UD-Q4_K_XL GGUF](https://huggingface.co/unsloth/embeddinggemma-2-GGUF/tree/031f0d4b35536f69ab3509d4893c923264fcf253) | [Apache License 2.0](third-party/Apache-2.0.txt) |
 
 ## Inspect an APK
 

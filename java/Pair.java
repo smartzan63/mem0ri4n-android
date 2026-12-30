@@ -20,8 +20,13 @@ public final class Pair extends Activity {
         if(!Engine.memory(this)||!MemoryDeployment.PEER.equals(caller)||!trusted(this,caller)){
             finish();return;
         }
+        StringBuilder names=new StringBuilder();
+        try{
+            for(FolderList.Folder f:IndexScopes.list(this).folders)if(f.assistant)names.append(names.length()==0?"":", ").append(f.name);
+        }catch(java.io.IOException e){finish();return;}
         new AlertDialog.Builder(this).setTitle("Connect "+caller+"?")
-            .setMessage("This client can search all three folders, read your local memories and enabled imports, and read and write assistant memories. Disconnecting the client does not revoke a copied key.")
+            .setMessage("This client can search the index and read the memories of the folders shared with the assistant ("
+                +(names.length()==0?"none now":names)+"). It can read enabled imports, and read and write assistant memories. Change folder access in mem0ri4n. Disconnecting the client does not revoke a copied key.")
             .setPositiveButton("Connect",(d,w)->{
                 try{
                     String key=new String(Files.readAllBytes(new File(getFilesDir(),"claw.key").toPath()),"UTF-8");

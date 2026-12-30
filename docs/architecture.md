@@ -15,7 +15,7 @@ Memory server ───── SQLite (memories, sections, vectors, links)
     ▼
 Embedding gateway ◄──── Folder indexer (document text)
     │
-    ├── Standalone ── llama-server ── Nomic Q8
+    ├── Standalone ── llama-server ── EmbeddingGemma 2 Q4
     └── Shared ────── relay ───────── trusted provider app
 ```
 
@@ -42,7 +42,7 @@ The [core preparation script](../prepare-core.sh) pins a revision and applies [t
 
 The supervisor treats the end of its standard input as a stop request. [Worker](../memory/src/nomic.rs) also sets a parent-death signal so that its children exit if the supervisor dies. During a normal run, Android watches the supervisor's output for readiness and wake requests.
 
-## Three ways to use Nomic
+## Three ways to run the model
 
 The default build starts the CPU executable. An optional Snapdragon build tries Hexagon first. [Model startup](../memory/src/nomic.rs) checks the layer count and an HTP buffer allocation before reporting NPU use. The standalone gateway keeps its endpoint open when the worker goes idle. A later request reloads the worker.
 
@@ -62,6 +62,6 @@ The optional [Git helper](../index-home.py) reads committed Markdown from the ma
 
 ## What survives a restart
 
-Android preferences hold the selected URIs, automatic indexing choices and the deployment mapping. Private app files hold client keys, the model copy and the SQLite database. [IndexScopes](../java/IndexScopes.java) checks the saved mapping before launching a worker. [Folder replacement](../memory/src/folder.rs) runs before the server admits clients.
+Android preferences hold the folder list with its URIs, switches and automatic indexing choices. Private app files hold client keys, the model copy and the SQLite database. [IndexScopes](../java/IndexScopes.java) passes the list to each worker. [Folder replacement](../memory/src/folder.rs) and removal run before the server admits clients. The one-shot commands for [index files](../memory/src/archive.rs) and [backups](../memory/src/backup.rs) use the same supervisor binary. Their data goes through pipes, so only Java touches the file picker.
 
 Two views use this data differently. The [graph view](../java/GraphPanel.java) loads a packaged page and lets Java authenticate a limited set of read requests for one scope. The [resource panel](../java/ResourcesPanel.java) displays measurements from the [process monitor](../memory/src/resources.rs).

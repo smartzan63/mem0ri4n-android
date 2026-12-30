@@ -8,48 +8,36 @@ import java.io.*;
 import java.net.ServerSocket;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
-import java.util.LinkedHashSet;
+import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
+import org.localmemory.shell.FolderList.Folder;
 
 final class HomeIndex implements Closeable {
-    enum Slot {
-        HOME(0), FIRST(1), SECOND(2);
-        final String scope, name, tree, auto;
-        volatile String message="";
-        Slot(int index){
-            scope=IndexScopes.scopes()[index];
-            name=IndexScopes.name(index);
-            // Keep the installed Home URI and its auto-refresh preference intact.
-            String suffix=index==0?"":"_"+scope;
-            tree="tree"+suffix;
-            auto="auto"+suffix;
-        }
-        static Slot find(String scope)throws IOException{
-            for(Slot slot:values())if(slot.scope.equals(scope))return slot;
-            throw new IOException("Unknown folder");
-        }
-    }
-
     private static volatile HomeIndex current;
     static volatile String status="Start mem0ri4n to index.";
-    static volatile Slot active;
+    /** Scope of the folder being indexed. */
+    static volatile String active;
+    private static final Map<String,String> messages=new ConcurrentHashMap<>();
     static volatile long since;
     static volatile int percent=-1;
     private final Context app;
-    private final SharedPreferences prefs;
     private final FolderReader reader;
-    private final LinkedHashSet<Slot> pending=new LinkedHashSet<>();
+    private final LinkedHashSet<String> pending=new LinkedHashSet<>();
     private ServerSocket refresh;
     private boolean closed;
 
     static boolean ready(){return current!=null && Engine.active && Engine.status.startsWith("Ready on ");}
-    static void request(Slot slot,String action){
+    static void request(String scope,String action){
         HomeIndex h=current;
-        if(h!=null)h.begin(slot,action);
+        if(h!=null)h.begin(scope,action);
     }
-    static void automatic(Slot slot,boolean on){
+    static void automatic(String scope,boolean on){
         HomeIndex h=current;
-        if(h!=null)h.configure(slot,on);
+        if(h!=null)h.configure(scope,on);
     }
+    static String message(String scope){return messages.getOrDefault(scope,"");}
+    static void clear(String scope){messages.remove(scope);}
+    private static void say(String scope,String text){messages.put(scope,text);}
     static String id(String tree){
         try{
             byte[] digest=MessageDigest.getInstance("SHA-256").digest(tree.getBytes(StandardCharsets.UTF_8));
@@ -59,17 +47,29 @@ final class HomeIndex implements Closeable {
 
     HomeIndex(Context context)throws IOException{
         app=context.getApplicationContext();
-        prefs=app.getSharedPreferences("prefs",0);
         reader=new FolderReader(app);
         status="Ready to check the selected folder.";
-        for(Slot slot:Slot.values())slot.message="";
+        messages.clear();
         current=this;
-        for(Slot slot:Slot.values())if(enabled(slot))configure(slot,true);
+        for(Folder f:folders())if(f.auto&&f.tree!=null)configure(f.scope,true);
     }
-    private boolean enabled(Slot slot){
-        return prefs.contains(slot.tree)&&prefs.getBoolean(slot.auto,false);
+    private List<Folder> folders(){
+        try{return IndexScopes.list(app).folders;}catch(IOException e){return Collections.emptyList();}
     }
-    private synchronized void configure(Slot slot,boolean on){
+    private Folder find(String scope){
+        for(Folder f:folders())if(f.scope.equals(scope))return f;
+        return null;
+    }
+    private boolean save(String scope,boolean on){
+        try{
+            IndexScopes.change(app,list->{
+                Folder f=list.find(scope);
+                if(f!=null)f.auto=on;
+            });
+            return true;
+        }catch(IOException e){say(scope,"Setting not saved.");return false;}
+    }
+    private synchronized void configure(String scope,boolean on){
         if(closed)return;
         if(on && refresh==null){
             try{
@@ -77,29 +77,28 @@ final class HomeIndex implements Closeable {
                 refresh=server;
                 new Thread(()->receive(server),"folder-refresh").start();
             }catch(IOException e){
-                slot.message="Automatic refresh unavailable. Local port 17302 is busy.";
-                prefs.edit().putBoolean(slot.auto,false).apply();
+                save(scope,false);
+                say(scope,"Automatic refresh unavailable. Local port 17302 is busy.");
                 return;
             }
         }
-        prefs.edit().putBoolean(slot.auto,on).apply();
-        if(on){begin(slot,"index");return;}
-        pending.remove(slot);
-        slot.message="Automatic refresh off.";
-        for(Slot other:Slot.values())if(enabled(other))return;
+        if(!save(scope,on))return;
+        if(on){begin(scope,"index");return;}
+        pending.remove(scope);
+        say(scope,"Automatic refresh off.");
+        for(Folder f:folders())if(f.auto&&f.tree!=null)return;
         if(refresh!=null)try{refresh.close();}catch(IOException ignored){}
         refresh=null;
     }
 
     private void receive(ServerSocket server){
         RefreshReceiver.run(server,nonce->{
-            for(Slot slot:Slot.values()){
-                String tree=prefs.getString(slot.tree,null);
-                if(tree==null || !enabled(slot) || !reader.confirm(tree,nonce))continue;
+            for(Folder f:folders()){
+                if(f.tree==null || !f.auto || !reader.confirm(f.tree,nonce))continue;
                 synchronized(this){
-                    if(closed || refresh!=server || !enabled(slot) ||
-                            !tree.equals(prefs.getString(slot.tree,null)))return false;
-                    begin(slot,"index");
+                    Folder now=find(f.scope);
+                    if(closed || refresh!=server || now==null || !now.auto || !f.tree.equals(now.tree))return false;
+                    begin(f.scope,"index");
                     return true;
                 }
             }
@@ -107,43 +106,45 @@ final class HomeIndex implements Closeable {
         });
     }
 
-    private synchronized void begin(Slot slot,String action){
+    private synchronized void begin(String scope,String action){
         if(closed)return;
-        String tree=prefs.getString(slot.tree,null);
-        if(tree==null){slot.message="Choose a folder first.";return;}
+        Folder folder=find(scope);
+        if(folder==null)return;
+        String tree=folder.tree;
+        if(tree==null){say(scope,"Choose a folder first.");return;}
         if(active!=null){
             if(action.equals("index")){
-                pending.add(slot);
-                if(active!=slot)slot.message="Queued";
+                pending.add(scope);
+                if(!active.equals(scope))say(scope,"Queued");
             }
             return;
         }
         since=SystemClock.elapsedRealtime();
         percent=-1;
-        active=slot;
-        slot.message="Scanning Markdown…";
+        active=scope;
+        say(scope,"Scanning Markdown…");
         new Thread(()->{
             try(LocalSocket c=new LocalSocket()){
                 c.connect(new LocalSocketAddress(new File(app.getFilesDir(),"index.sock").getAbsolutePath(),LocalSocketAddress.Namespace.FILESYSTEM));
                 if(c.getPeerCredentials().getUid()!=android.os.Process.myUid())throw new IOException();
-                c.getOutputStream().write((action+" "+slot.scope+" "+id(tree)+"\n").getBytes(StandardCharsets.US_ASCII));
+                c.getOutputStream().write((action+" "+scope+" "+id(tree)+"\n").getBytes(StandardCharsets.US_ASCII));
                 BufferedReader input=new BufferedReader(new InputStreamReader(c.getInputStream(),StandardCharsets.UTF_8));
                 java.util.regex.Pattern fraction=java.util.regex.Pattern.compile("(?:Indexed|Reading) (\\d+) of (\\d+).*");
                 while(current==this){
                     String line=input.readLine();
                     if(line==null)throw new EOFException();
                     if(line.equals("END")||current!=this)break;
-                    slot.message=line;
+                    say(scope,line);
                     java.util.regex.Matcher m=fraction.matcher(line);
                     percent=m.matches()?100*Integer.parseInt(m.group(1))/Math.max(1,Integer.parseInt(m.group(2))):-1;
                 }
-            }catch(Exception e){if(current==this)slot.message="Index unavailable · "+e.getClass().getSimpleName();}
+            }catch(Exception e){if(current==this)say(scope,"Index unavailable · "+e.getClass().getSimpleName());}
             finally{
                 synchronized(this){
                     if(current==this){
                         since=0;percent=-1;active=null;
                         if(!pending.isEmpty()){
-                            Slot next=pending.iterator().next();
+                            String next=pending.iterator().next();
                             pending.remove(next);
                             begin(next,"index");
                         }

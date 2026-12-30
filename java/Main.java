@@ -15,7 +15,7 @@ public final class Main extends Activity {
     private final Handler timer = new Handler(Looper.getMainLooper());
     private LinearLayout body;
     private TextView status;
-    private Button start,check,keep;
+    private Button start,check,keep,undo;
     private FolderPanel folders;
     Theme palette;
     int dp(int x) {return Math.round(x*getResources().getDisplayMetrics().density);}
@@ -33,6 +33,9 @@ public final class Main extends Activity {
         Button b=new Button(this);b.setAllCaps(false);b.setText(t);b.setTextSize(16);b.setMinHeight(dp(50));
         b.setBackground(bg(primary?palette.accent:palette.secondary));b.setTextColor(primary?palette.onAccent:palette.ink);
         b.setOnClickListener(v->action.run());add(b,10);return b;
+    }
+    void tell(String title,String text){
+        new AlertDialog.Builder(this).setTitle(title).setMessage(text).setPositiveButton("OK",null).show();
     }
     void notice(String t){Toast.makeText(this,t,Toast.LENGTH_SHORT).show();}
     @Override public void onCreate(Bundle b){
@@ -55,7 +58,7 @@ public final class Main extends Activity {
         top.addView(palette.selector(this),-2,-2);
         add(top,0);
         label("mem0ri4n",34,palette.ink,4).setTypeface(Typeface.DEFAULT_BOLD);
-        label("Nomic Q8  ·  On-device embeddings",15,palette.muted,4);
+        label("EmbeddingGemma 2 Q4  ·  On-device embeddings",15,palette.muted,4);
         button(SharedNomic.enabled(this)?"Provider · Nano Server":"Provider · Standalone",false,()->SharedNomic.choose(this));
         statusBanner();
         start=button("Start",true,()->command(Engine.active?"stop":"run"));
@@ -74,11 +77,16 @@ public final class Main extends Activity {
         add(new GraphPanel(this),14);
         label("Connect a client",21,palette.ink,24);
         label("http://127.0.0.1:17301/mcp",16,palette.accent,8).setTextIsSelectable(true);
-        label("Use the local key for your own client. The assistant key writes to a separate space and can read the folder index. Keep both private.",15,palette.muted,8);
+        label("Use the local key for your own client. The assistant key writes to a separate space and can read the folders you share with it. Keep both private.",15,palette.muted,8);
         button("Copy assistant key",false,()->copy("claw"));
         button("Copy local key",false,()->copy("home"));
         label("The database stays in this app on this device.",14,palette.muted,20);
         button("Import private memories",false,()->Transfer.choose(this));
+        label("Backup",21,palette.ink,24).setTypeface(Typeface.DEFAULT_BOLD);
+        label("One file with all memories and indexes, saved where you choose.",15,palette.muted,6);
+        button("Save a backup",false,()->DataFiles.backup(this));
+        button("Restore a backup",false,()->DataFiles.restore(this));
+        undo=button("Undo the last restore",false,()->DataFiles.undo(this));
         label("Linked memory stops when the paired client disconnects. Use Keep running to leave it available to other clients.",14,palette.muted,20);
     }
     private void statusBanner(){
@@ -89,7 +97,7 @@ public final class Main extends Activity {
     protected void onActivityResult(int request,int result,Intent i){
         super.onActivityResult(request,result,i);
         if(request==82){if(result==RESULT_OK && i!=null && i.getData()!=null)Transfer.unlock(this,i.getData());return;}
-        folders.result(request,result,i);
+        if(!DataFiles.result(this,request,result,i))folders.result(request,result,i);
     }
     File file(String n){return new File(getFilesDir(),n);}
     String read(String name)throws IOException{return new String(Files.readAllBytes(file(name).toPath()),"UTF-8");}
@@ -102,7 +110,7 @@ public final class Main extends Activity {
         }catch(Exception e){notice("Run a self-check first");}
     }
     void command(String cmd){
-        if(Transfer.busy()){notice("Import in progress");return;}
+        if(Transfer.busy()){notice("Wait for the file operation to finish");return;}
         if(!cmd.equals("stop")&&checkSelfPermission("android.permission.POST_NOTIFICATIONS")!=PackageManager.PERMISSION_GRANTED)
             requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"},7);
         Intent i=new Intent(this,Engine.class).setAction(cmd);
@@ -115,6 +123,7 @@ public final class Main extends Activity {
             check.setEnabled(!on);check.setAlpha(on?.72f:1f);
             start.setText(on?"Stop":"Start");
             keep.setVisibility(Engine.temporaryMemory()?View.VISIBLE:View.GONE);
+            undo.setVisibility(!on&&DataFiles.undoable(Main.this)?View.VISIBLE:View.GONE);
             folders.tick();
             boolean busy=folders.busy();
             start.setEnabled(!busy);start.setAlpha(busy?.72f:1f);

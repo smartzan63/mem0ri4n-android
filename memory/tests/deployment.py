@@ -29,17 +29,31 @@ class Deployment(unittest.TestCase):
                 self.assertIn(profile["peer"], text)
                 self.assertIn(profile["nano"]+".NOMIC", manifest.read_text())
                 self.assertIn('"'+profile["nano"]+'"', (directory / "src/SharedNomic.java").read_text())
-                for name in ("Engine", "Transfer"):
+                for name in ("Engine", "Transfer", "DataFiles"):
                     self.assertIn("IndexScopes.configure(", (directory / ("src/"+name+".java")).read_text())
 
     def test_reject_unsafe_input(self):
         for key, value in (("scopes","notes"), ("scopes","import-test"), ("scopes","health-probe"),
                            ("scopes","agent:r=other"), ("repos","../other"), ("folders","notes"),
                            ("folders","a/b"), ("folders","a, b")):
-            profile = copy.deepcopy(api["DEFAULT"])
+            profile = dict(api["DEFAULT"], scopes=["notes", "second", "assistant"],
+                           repos=["notes", "second"], folders=["Notes", "Second"])
+            api["validate"](copy.deepcopy(profile))
             profile[key][1] = value
             with self.assertRaises(ValueError):
                 api["validate"](profile)
+
+    def test_folder_count(self):
+        for count in (0, 1, 16, 17):
+            ids = [f"f{i}" for i in range(count)]
+            profile = dict(api["DEFAULT"], scopes=ids + ["assistant"], repos=ids, folders=ids)
+            if 1 <= count <= 16:
+                api["validate"](profile)
+            else:
+                with self.assertRaises(ValueError):
+                    api["validate"](profile)
+        with self.assertRaises(ValueError):
+            api["validate"](dict(api["DEFAULT"], scopes=["notes", "second", "assistant"]))
 
     def test_missing_explicit_profile_fails(self):
         with patch.dict(os.environ, {"MEMORY_PROFILE":"/missing/config/profile.json"}):

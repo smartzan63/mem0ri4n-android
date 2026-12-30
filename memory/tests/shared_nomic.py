@@ -50,7 +50,7 @@ with tempfile.TemporaryDirectory() as folder, http.server.HTTPServer(('127.0.0.1
                 if wakes == 2:
                     resume.set()
         assert proc.wait(5) == 0
-        assert wakes >= 2 and posts == ['nomic-embed-text'], (wakes, posts)
+        assert wakes >= 2 and posts == ['embeddinggemma-2-q4'], (wakes, posts)
         print('PASS: two wake signals, one embedding POST')
     finally:
         if proc.poll() is None:

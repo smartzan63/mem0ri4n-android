@@ -13,13 +13,12 @@ import java.io.*;
 import java.net.*;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
-import java.util.Collections;
+import java.util.*;
 
 /** One signed, offline page. Only native code can read or attach the local API key. */
 public final class GraphPanel extends LinearLayout {
     private static final String PAGE="https://appassets.androidplatform.net/graph.html";
-    private static final String[] SCOPES=IndexScopes.scopes();
-    private int selected;
+    private String selected;
     private volatile int generation;
     private Dialog dialog;
     private final Theme palette;
@@ -40,8 +39,16 @@ public final class GraphPanel extends LinearLayout {
         if(dialog!=null)dialog.dismiss();
         super.onDetachedFromWindow();
     }
-    private void open(int index){
-        if(!ready()){notice("Start mem0ri4n and wait until it is ready.");return;}
+    private void open(String wanted){
+        // Only what the running service lets the local key read.
+        FolderList list=IndexScopes.running();
+        if(!ready()||list==null){notice("Start mem0ri4n and wait until it is ready.");return;}
+        List<String> readable=new ArrayList<>();
+        for(FolderList.Folder f:list.folders)if(f.local)readable.add(f.scope);
+        readable.add(list.assistant);
+        final String[] scopes=readable.toArray(new String[0]);
+        final int index=Math.max(0,readable.indexOf(wanted));
+        final String scope=scopes[index];
         Context c=getContext();
         byte[] html;
         try(InputStream asset=c.getAssets().open("graph.html")){
@@ -60,8 +67,7 @@ public final class GraphPanel extends LinearLayout {
         web.setForceDarkAllowed(false);
         // A scope switch creates a fresh page. The old page and every request
         // still in flight stay pinned to their original scope.
-        selected=index;
-        final String scope=SCOPES[index];
+        selected=scope;
         int id=++generation;
         WebSettings settings=web.getSettings();
         settings.setAllowContentAccess(false);
@@ -116,9 +122,9 @@ public final class GraphPanel extends LinearLayout {
         scopeButton.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
         scopeButton.setBackgroundColor(Color.TRANSPARENT);
         scopeButton.setOnClickListener(v->new AlertDialog.Builder(c).setTitle("Graph scope")
-            .setSingleChoiceItems(SCOPES,index,(picker,next)->{
+            .setSingleChoiceItems(scopes,index,(picker,next)->{
                 picker.dismiss();
-                if(next!=index && generation==id){opened.dismiss();open(next);}
+                if(next!=index && generation==id){opened.dismiss();open(scopes[next]);}
             }).setNegativeButton("Cancel",null).show());
         bar.addView(scopeButton,new LayoutParams(0,-1,1));
         Button close=new Button(c);close.setText("Close");close.setAllCaps(false);close.setTextColor(Color.WHITE);

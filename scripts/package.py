@@ -10,7 +10,7 @@ import subprocess
 import zipfile
 
 LIB = "lib/arm64-v8a/"
-MODEL = "nomic-q8.gguf"
+MODEL = "eg2-q4.gguf"
 CPU = "libllama.so"
 DSP = "libggml-htp-v81.so"
 LOCK = json.loads(Path(__file__).with_name("payload.json").read_text())

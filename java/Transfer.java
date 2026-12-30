@@ -17,6 +17,12 @@ import javax.crypto.spec.SecretKeySpec;
 final class Transfer {
     private static volatile boolean busy;
     static boolean busy(){return busy;}
+    /** One file operation at a time. The service does not start during it. */
+    static synchronized boolean begin(){
+        if(busy)return false;
+        return busy=true;
+    }
+    static void end(){busy=false;}
     static void choose(Main a){
         if(Engine.active||busy){a.notice("Stop the service before importing");return;}
         a.startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("*/*")

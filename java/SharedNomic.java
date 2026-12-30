@@ -56,7 +56,7 @@ final class SharedNomic implements ServiceConnection, AutoCloseable {
     }
     public void onServiceConnected(ComponentName name,IBinder binder){
         if(closed || disconnected || !trusted(app)){ready.countDown();return;}
-        try(ParcelFileDescriptor file=ParcelFileDescriptor.open(new File(app.getFilesDir(),"nomic-q8.gguf"),ParcelFileDescriptor.MODE_READ_ONLY)){
+        try(ParcelFileDescriptor file=ParcelFileDescriptor.open(new File(app.getFilesDir(),"eg2-q4.gguf"),ParcelFileDescriptor.MODE_READ_ONLY)){
             Message request=Message.obtain(null,1);
             request.getData().putParcelable("weights",file);
             request.replyTo=new Messenger(new Handler(Looper.getMainLooper(),reply->{
@@ -64,7 +64,7 @@ final class SharedNomic implements ServiceConnection, AutoCloseable {
                     Bundle b=reply.getData();
                     int p=b.getInt("port");
                     String key=b.getString("token","");
-                    if(p>0&&p<=65535&&key.matches("[0-9a-f]{64}")&&"nomic-embed-text".equals(b.getString("model"))){
+                    if(p>0&&p<=65535&&key.matches("[0-9a-f]{64}")&&"embeddinggemma-2-q4".equals(b.getString("model"))){
                         port=p;token=key;
                     }
                     ready.countDown();

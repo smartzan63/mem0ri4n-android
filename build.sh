@@ -40,7 +40,7 @@ if [[ -d "$payload/snapdragon" ]]; then
   done
 fi
 python3 -I graph.py "$assets/graph.html"
-cp "$payload/nomic-q8.gguf" "$assets"
+cp "$payload/eg2-q4.gguf" "$assets"
 if [[ -n ${NANO_SERVER_APK:-} ]]; then
   java -jar "$bt/lib/apksigner.jar" verify --print-certs "$NANO_SERVER_APK" |
     python3 -c 'import re,sys

@@ -1,6 +1,6 @@
 # ![mem0ri4n for Android](docs/images/mem0ri4n.svg)
 
-Search your Markdown notes from a coding assistant on the same Android device. The app runs the [mem0ri4n Rust server](https://github.com/smartzan63/mem0ri4n), a SQLite database and a Nomic embedding model on your phone. You can also explore the graph inside the app without connecting an assistant.
+Search your Markdown notes from a coding assistant on the same Android device. The app runs the [mem0ri4n Rust server](https://github.com/smartzan63/mem0ri4n), a SQLite database and the EmbeddingGemma 2 embedding model on your phone. You can also explore the graph inside the app without connecting an assistant.
 
 [Build from source](docs/build.md) · [Try a search](#try-a-search) · [How it works](docs/architecture.md) · [Privacy](docs/privacy.md) · [Contribute](CONTRIBUTING.md)
 
@@ -8,9 +8,9 @@ Search your Markdown notes from a coding assistant on the same Android device. T
 
 This is a source release. [Build and sign the APK](docs/build.md) for an ARM64 phone running Android 10 or later. The default CPU build works without a separate model server. The build downloads the weights once. The installed app can index and search offline.
 
-1. Create a folder named `Notes`. Save a file called `repairs.md` with the sentence “The spare valve is in the blue drawer.”
+1. Create a folder. Save a file called `repairs.md` with the sentence “The spare valve is in the blue drawer.”
 2. Open mem0ri4n. Tap Run self-check and wait for it to finish. Tap Start.
-3. Choose the Notes folder in the first tab. Grant read access, tap Check status, then Index now.
+3. Under Folders, tap Choose folder in the first entry and grant read access. Tap Index now. Add folder adds up to 15 more. A new folder needs one tap on Restart service.
 4. Tap Explore memory graph to inspect the index. To search from a client that supports the Model Context Protocol (MCP), use the endpoint shown under Connect a client. Set the `x-api-key` header with Copy local key.
 5. Call the MCP tool `search` with the arguments below. Look for `repairs.md` in the results.
 
@@ -28,7 +28,7 @@ The example uses the local key and its default scope, `notes`. A paired assistan
 
 The Android folder picker grants read access to individual folders. The app indexes saved files, including uncommitted changes. It keeps a searchable copy of sections and their vectors in its private database. The optional Git helper indexes committed Markdown instead.
 
-A client can forward retrieved notes to its own model provider. Both client keys can read all three folder scopes and enabled imports. Check [who can read and write each scope](docs/privacy.md) before pairing a client.
+A client can forward retrieved notes to its own model provider. A switch on each folder decides whether the local client and the assistant can read it. Check [who can read and write each scope](docs/privacy.md) before pairing a client.
 
 ## How search works
 
@@ -36,8 +36,8 @@ The server combines keyword matches with vector similarity. A search can find a 
 
 | You want to | Start here |
 | --- | --- |
-| Change folder names or connect a local client | [Build and configuration](docs/build.md) |
-| Understand folder replacement, imports and restart behavior | [Behavior specification](docs/spec.md) |
+| Change the package names or connect a local client | [Build and configuration](docs/build.md) |
+| Understand folders, index files, backups and restart behavior | [Behavior specification](docs/spec.md) |
 | Trace a query from the client to the model | [Architecture](docs/architecture.md) |
 | Compare standalone CPU, optional Hexagon and shared embeddings | [Performance and resource use](docs/performance.md) |
 | Understand the design trade-offs | [Decision records](docs/adr/README.md) |

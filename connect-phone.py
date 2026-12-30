@@ -34,8 +34,8 @@ def main():
     path = Path.home() / ".config/mem0ri4n/android.key"
     key = getpass.getpass("Paste Copy local key from mem0ri4n: ").strip()
     scopes = runpy.run_path(str(Path(__file__).resolve().parent / "memory/deployment.py"))["load"]()["scopes"]
-    if not re.fullmatch("[a-f0-9]{64}", key) or stats(key) != scopes[:1] or set(stats(key, scopes)) != set(scopes):
-        sys.exit("Expected the local client key from the multi-folder app")
+    if not re.fullmatch("[a-f0-9]{64}", key) or stats(key) != scopes[:1]:
+        sys.exit("Expected the local client key of this deployment")
     path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
     with path.open("x") as out:
         out.write(key)

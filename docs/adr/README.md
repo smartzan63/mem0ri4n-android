@@ -18,7 +18,7 @@ A single search can span several projects. A write needs one unambiguous destina
 
 Both user-facing keys can therefore read the same private material when asked. Treat either key as access to every readable scope. Giving an import its own scope protects it from unrelated writes.
 
-## 3. Why keep a gateway in front of Nomic?
+## 3. Why keep a gateway in front of the model?
 
 Keeping a model loaded between occasional searches costs memory. Restarting the entire service to reclaim that memory would interrupt clients.
 
@@ -36,8 +36,8 @@ The cost is a full content read even for a status check. A provider failure must
 
 ## 5. What can change across upgrades?
 
-Renaming a scope in a build can silently redirect writes. Replacing a folder within a slot is a deliberate user action with a narrower effect.
+Renaming a scope can silently redirect writes. Replacing the tree of a folder is a deliberate user action with a narrower effect.
 
-[IndexScopes](../../java/IndexScopes.java) checks a saved deployment mapping at startup. [FolderPanel](../../java/FolderPanel.java) records a confirmed replacement separately. [The supervisor](../../memory/src/folder.rs) commits the cleanup and its token together, so a restart cannot repeat the cleanup after a successful reindex.
+[IndexScopes](../../java/IndexScopes.java) keeps the folder list in the app since 0.10.0. Scope and repository IDs never change after a folder is added. [FolderPanel](../../java/FolderPanel.java) records a confirmed replacement separately. [The supervisor](../../memory/src/folder.rs) commits the cleanup and its token together, so a restart cannot repeat the cleanup after a successful reindex.
 
-A mapping change needs a separate migration. A confirmed folder replacement needs a fresh index, and searches can miss that folder until the index finishes.
+The build profile cannot change an existing list. A confirmed folder replacement needs a fresh index, and searches can miss that folder until the index finishes.

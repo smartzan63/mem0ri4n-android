@@ -6,9 +6,7 @@ import re
 import sys
 
 DEFAULT = dict(namespace="org.localmemory", peer="org.localmemory.assistant", nano="org.mem0ri4n.nanoserver",
-               scopes=["notes", "project-one", "project-two", "assistant"],
-               repos=["notes", "project-one", "project-two"],
-               folders=["Notes", "Project One", "Project Two"])
+               scopes=["notes", "assistant"], repos=["notes"], folders=["Notes"])
 PRIVATE = Path(os.environ.get("TERMUX_HOME") or Path.home()) / ".config/mem0ri4n-android/profile.json"
 
 
@@ -18,7 +16,11 @@ def validate(data):
     for key in ("namespace", "nano", "peer"):
         if not re.fullmatch(r"[a-z][a-z0-9_]*(?:\.[a-z][a-z0-9_]*)+", data[key]):
             raise ValueError("Invalid package name")
-    for key, size in (("scopes", 4), ("repos", 3), ("folders", 3)):
+    # The first folder list of a new installation. The app edits its own copy.
+    count = len(data["repos"]) if isinstance(data["repos"], list) else 0
+    if not 1 <= count <= 16:
+        raise ValueError("Expected 1 to 16 folders")
+    for key, size in (("scopes", count + 1), ("repos", count), ("folders", count)):
         values = data[key]
         if not isinstance(values, list) or len(values) != size or len({s.casefold() for s in values}) != size:
             raise ValueError("Expected distinct " + key)

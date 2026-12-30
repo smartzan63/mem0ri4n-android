@@ -72,7 +72,7 @@ def stage(stack, tmp, name):
 
 @contextlib.contextmanager
 def embedder(stack, tmp, env, port, token):
-    model = stage(stack, tmp, "nomic-q8.gguf")
+    model = stage(stack, tmp, "eg2-q4.gguf")
     folder = Path(tempfile.mkdtemp(dir=tmp))
     stack.callback(folder.rmdir)
     for name in DIGESTS:
@@ -92,7 +92,7 @@ def embedder(stack, tmp, env, port, token):
                 ADSP_LIBRARY_PATH=str(folder), GGML_HEXAGON_LIBHTP_DIR=str(folder))
     try:
         pid = stack.enter_context(serve(folder / "libfast.so", model, fast, port, token, True))
-        print("Using Hexagon NPU (HTP0, 13/13 layers)", flush=True)
+        print("Using Hexagon NPU (HTP0, 25/25 layers)", flush=True)
     except (RuntimeError, OSError) as exc:
         print(f"NPU startup failed ({exc}). Using CPU.", flush=True)
         pid = stack.enter_context(serve(stage(stack, tmp, "libllama.so"), model, env, port, token, False))
@@ -102,7 +102,7 @@ def embedder(stack, tmp, env, port, token):
 def monitor(stream, confirmed):
     layers = htp = False
     for line in stream:
-        layers |= b"offloaded 13/13 layers" in line
+        layers |= b"offloaded 25/25 layers" in line
         htp |= b"HTP0 model buffer size" in line
         if layers and htp:
             confirmed.set()
@@ -113,7 +113,7 @@ def monitor(stream, confirmed):
 
 @contextlib.contextmanager
 def serve(binary, model, env, port, token, npu):
-    args = [binary, "-m", model, "--embedding", "--pooling", "mean", "-c", "2048",
+    args = [binary, "-m", model, "--embedding", "-c", "2048",
             "-b", "2048", "-ub", "2048", "-t", "3", "--host", "127.0.0.1", "--port", str(port)]
     if npu:
         args.extend(["--device", "HTP0", "-ngl", "99", "-lv", "4"])
@@ -210,7 +210,7 @@ def verified_key(worker):
         raise RuntimeError("Wrong phone database or invalid local key")
     # Omit scope to see the key's own default, since the assistant key also reads this scope.
     state = request("/repo-index/state?repo=" + NAME)
-    if state.get("scope") != SCOPE or state.get("model") != "nomic-embed-text":
+    if state.get("scope") != SCOPE or state.get("model") != "embeddinggemma-2-q4":
         raise RuntimeError("Expected the phone local key and Nomic model")
     return {"instance": instance, "key": key}
 
@@ -301,9 +301,9 @@ def index(write, head, key, worker):
                 "--trigger", "commit" if worker else "manual"]
         client = dict(env, RUST_LOG="mem0ri4n::repo_index=info", NO_COLOR="1",
                       MEM0RI4N_INDEX_KEY=key, MEM0RI4N_INDEX_STATUS_FILE="off",
-                      EMBEDDING_PROVIDER="openai-compatible", EMBEDDING_MODEL="nomic-embed-text",
+                      EMBEDDING_PROVIDER="openai-compatible", EMBEDDING_MODEL="embeddinggemma-2-q4",
                       OPENAI_BASE_URL=f"http://127.0.0.1:{port}/v1", OPENAI_API_KEY=token,
-                      EMBEDDING_DOC_PREFIX="search_document: ", EMBEDDING_QUERY_PREFIX="search_query: ")
+                      EMBEDDING_DOC_PREFIX="title: none | text: ", EMBEDDING_QUERY_PREFIX="task: search result | query: ")
 
         def batch(check, embed_pid=None):
             with subprocess.Popen(args + (["--check"] if check else []), env=client,

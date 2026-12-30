@@ -20,7 +20,7 @@ pub fn run(root: &Path, assistant: &str) -> Result<usize> {
 }
 
 fn import(db: &mut Connection, data: &Value, assistant: &str) -> Result<usize> {
-    ensure!(data["format"] == format!("{assistant}-v1") && data["model"] == "nomic-embed-text");
+    ensure!(data["format"] == format!("{assistant}-v1") && data["model"] == "embeddinggemma-2-q4");
     let rows = data["rows"]
         .as_array()
         .ok_or_else(|| anyhow::anyhow!("rows"))?;
@@ -79,7 +79,7 @@ fn rejects_cross_scope_and_replay() {
     ));
     drop(mem0ri4n::storage::Store::open(path.to_str().unwrap()).unwrap());
     let mut db = Connection::open(path).unwrap();
-    let mut v = serde_json::json!({"format":"agent-v1","model":"nomic-embed-text","rows":[["a","hello","fact","[]","{}","00".repeat(3072),"created","updated",0,null,0]],"links":[["a","foreign",0.5,"test","open","today"]]});
+    let mut v = serde_json::json!({"format":"agent-v1","model":"embeddinggemma-2-q4","rows":[["a","hello","fact","[]","{}","00".repeat(3072),"created","updated",0,null,0]],"links":[["a","foreign",0.5,"test","open","today"]]});
     assert!(import(&mut db, &v, "agent").is_err());
     v["links"] = serde_json::json!([]);
     assert!(import(&mut db, &v, "other").is_err());
