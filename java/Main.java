@@ -37,7 +37,10 @@ public final class Main extends Activity {
     void tell(String title,String text){
         new AlertDialog.Builder(this).setTitle(title).setMessage(text).setPositiveButton("OK",null).show();
     }
-    void notice(String t){Toast.makeText(this,t,Toast.LENGTH_SHORT).show();}
+    void notice(String t){Notice.show(this,t,false,0,null);}
+    void problem(String t){Notice.show(this,t,true,0,null);}
+    @Override public void onWindowFocusChanged(boolean on){super.onWindowFocusChanged(on);if(on)Notice.resume(this,0);}
+    private void about(){tell("About mem0ri4n",getString(getResources().getIdentifier("about_text","string",getPackageName())));}
     @Override public void onCreate(Bundle b){
         palette=new Theme(this);
         setTheme(palette.style());
@@ -58,7 +61,6 @@ public final class Main extends Activity {
         top.addView(palette.selector(this),-2,-2);
         add(top,0);
         label("mem0ri4n",34,palette.ink,4).setTypeface(Typeface.DEFAULT_BOLD);
-        label("EmbeddingGemma 2 Q4  ·  On-device embeddings",15,palette.muted,4);
         button(SharedNomic.enabled(this)?"Provider · Nano Server":"Provider · Standalone",false,()->SharedNomic.choose(this));
         statusBanner();
         start=button("Start",true,()->command(Engine.active?"stop":"run"));
@@ -77,17 +79,15 @@ public final class Main extends Activity {
         add(new GraphPanel(this),14);
         label("Connect a client",21,palette.ink,24);
         label("http://127.0.0.1:17301/mcp",16,palette.accent,8).setTextIsSelectable(true);
-        label("Use the local key for your own client. The assistant key writes to a separate space and can read the folders you share with it. Keep both private.",15,palette.muted,8);
+        label("Keep both keys private.",15,palette.muted,8);
         button("Copy assistant key",false,()->copy("claw"));
         button("Copy local key",false,()->copy("home"));
-        label("The database stays in this app on this device.",14,palette.muted,20);
         button("Import private memories",false,()->Transfer.choose(this));
         label("Backup",21,palette.ink,24).setTypeface(Typeface.DEFAULT_BOLD);
-        label("One file with all memories and indexes, saved where you choose.",15,palette.muted,6);
         button("Save a backup",false,()->DataFiles.backup(this));
         button("Restore a backup",false,()->DataFiles.restore(this));
         undo=button("Undo the last restore",false,()->DataFiles.undo(this));
-        label("Linked memory stops when the paired client disconnects. Use Keep running to leave it available to other clients.",14,palette.muted,20);
+        button("About",false,this::about);
     }
     private void statusBanner(){
         status=label(Engine.displayStatus(),16,Color.WHITE,20);
@@ -120,6 +120,11 @@ public final class Main extends Activity {
         public void run(){
             boolean on=Engine.active;
             status.setText(Engine.displayStatus());
+            String checked=Engine.checked;
+            if(checked!=null&&!on){
+                Engine.checked=null;
+                Notice.show(Main.this,checked,!checked.startsWith("Ready on "),0,null);
+            }
             check.setEnabled(!on);check.setAlpha(on?.72f:1f);
             start.setText(on?"Stop":"Start");
             keep.setVisibility(Engine.temporaryMemory()?View.VISIBLE:View.GONE);

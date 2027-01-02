@@ -1,0 +1,3 @@
+<resources>
+    <string name="about_text">EmbeddingGemma 2 Q4 makes the embeddings on this phone.\n\nThe database stays in this app on this device.\n\nUse the local key for your own client. The assistant key writes to a separate space and can read the folders you share with it.\n\nA linked client stops the memory when it disconnects. Use Keep running to leave it available to other clients.\n\nIn the charts, 100% CPU equals one core. RAM sums RSS and can count shared pages twice.</string>
+</resources>

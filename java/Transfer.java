@@ -44,8 +44,8 @@ final class Transfer {
                 new Thread(()->{
                     try{
                         String message=restore(a,decode(a,uri,hex));
-                        a.runOnUiThread(()->a.notice(message));
-                    }catch(Exception e){a.runOnUiThread(()->a.notice("Import failed. Check the archive and code."));}
+                        a.runOnUiThread(()->a.problem(message));
+                    }catch(Exception e){a.runOnUiThread(()->a.problem("Import failed. Check the archive and code."));}
                     finally{busy=false;}
                 },"private-import").start();
             }).create();

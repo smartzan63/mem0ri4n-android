@@ -40,6 +40,8 @@ public final class Engine extends Service {
     }
     private volatile boolean boundOnly;
 
+    static volatile String checked;
+    private boolean checking;
     static String displayStatus(){
         if(temporaryMemory()&&promotionDenied)
             return status+" · Background start blocked. Tap Keep running to start independently.";
@@ -117,7 +119,8 @@ public final class Engine extends Service {
         boundOnly=!manual;
         promotionDenied=false;
         temporaryMemory=boundOnly;
-        update("check".equals(mode)?"Running checks…":"Starting…");
+        checking="check".equals(mode);checked=null;
+        update(checking?"Running checks…":"Starting…");
         new Thread(()->supervise(mode)).start();
     }
     private void prepareModel() throws Exception {
@@ -233,7 +236,10 @@ public final class Engine extends Service {
     }
     private void finishEngine(String end){
         signal(MemoryLink.OFFLINE);
-        status = stopping ? "Stopped" : end;
+        // The check ends by stopping the service. Its result is news, not the state.
+        if(checking&&!stopping)checked=end;
+        status = stopping||checking ? "Stopped" : end;
+        checking=false;
         temporaryMemory=false;
         active = false;
         if(!destroyed){

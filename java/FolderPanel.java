@@ -101,7 +101,7 @@ final class FolderPanel extends LinearLayout {
     private int index(){return list.folders.indexOf(current());}
     private boolean change(IndexScopes.Change change){
         try{IndexScopes.change(main,change);tick();return true;}
-        catch(IOException e){main.notice(e.getMessage());tick();return false;}
+        catch(IOException e){main.problem(e.getMessage());tick();return false;}
     }
     private void rebuild(){
         rows.removeAllViews();tabs.clear();
@@ -156,7 +156,7 @@ final class FolderPanel extends LinearLayout {
     }
     private boolean keep(Uri uri){
         try{main.getContentResolver().takePersistableUriPermission(uri,READ);return true;}
-        catch(RuntimeException e){main.notice("Could not keep read access. Choose the folder again.");return false;}
+        catch(RuntimeException e){main.problem("Could not keep read access. Choose the folder again.");return false;}
     }
     private void release(String tree){
         if(tree!=null)try{main.getContentResolver().releasePersistableUriPermission(Uri.parse(tree),READ);}

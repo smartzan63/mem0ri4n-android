@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+Version 0.10.1 (23).
+
+- Show short messages in the app design. Failures stay until closed.
+- Report the self-check result once and show the service as stopped afterwards.
+- Move explanations from the main screen to About.
+
 Version 0.10.0 (22).
 
 - Manage 1 to 16 folders in the app: add, rename, remove, and choose which client can read each one. An upgrade keeps the existing folders, their indexes and both client keys. The build profile only fills the list of a new installation, now with one folder.

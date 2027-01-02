@@ -96,8 +96,7 @@ public final class ResourcesPanel extends LinearLayout {
         else if(result==null)scope.setText("Waiting for service counters…");
         else if(rows==null||rows.length()==0)scope.setText("Process counters unavailable.");
         else scope.setText((result.optBoolean("loaded")?"Model loaded.":"Model unloaded. Wakes on demand.")+
-            (result.optBoolean("app")?"":" App UI excluded.")+
-            " 100% CPU equals one core. RAM sums RSS and can count shared pages twice.");
+            (result.optBoolean("app")?"":" App UI excluded."));
     }
 
     private final class Series extends LinearLayout {

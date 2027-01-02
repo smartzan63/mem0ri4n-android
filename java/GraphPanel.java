@@ -34,7 +34,7 @@ public final class GraphPanel extends LinearLayout {
         addView(b,-1,-2);
     }
     private int dp(int n){return Math.round(n*getResources().getDisplayMetrics().density);}
-    private void notice(String t){Toast.makeText(getContext(),t,Toast.LENGTH_SHORT).show();}
+    private void notice(String t){((Main)getContext()).notice(t);}
     @Override protected void onDetachedFromWindow(){
         if(dialog!=null)dialog.dismiss();
         super.onDetachedFromWindow();
