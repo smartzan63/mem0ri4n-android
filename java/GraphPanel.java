@@ -27,7 +27,7 @@ public final class GraphPanel extends LinearLayout {
         super(c);
         palette=new Theme(c);
         Button b=new Button(c);
-        b.setText("Explore memory graph");b.setAllCaps(false);b.setTextSize(16);
+        b.setText("Memory graph");b.setAllCaps(false);b.setTextSize(16);
         b.setTextColor(palette.ink);b.setMinHeight(dp(50));
         GradientDrawable bg=new GradientDrawable();bg.setColor(palette.secondary);bg.setCornerRadius(dp(15));
         b.setBackground(bg);b.setOnClickListener(v->open(selected));

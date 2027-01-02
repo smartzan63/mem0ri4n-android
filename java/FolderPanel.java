@@ -23,11 +23,13 @@ final class FolderPanel extends LinearLayout {
     private static final int READ=Intent.FLAG_GRANT_READ_URI_PERMISSION;
     private final Main main;
     private final Theme theme;
-    private final LinearLayout rows, controls;
-    private final Map<String,Button> tabs=new LinkedHashMap<>();
-    private final Button choose, sync, check, automatic, all, add, restart, rename, remove, export, load;
-    private final Switch local, assistant;
-    private final TextView folder, state, running, pending;
+    private final LinearLayout rows, controls, actions;
+    private final Map<String,TextView> states=new LinkedHashMap<>();
+    private final Button sync, all, add, restart;
+    private final View choose, check, rename, remove, export, load;
+    private final Switch automatic, local, assistant;
+    private final TextView heading, folder, state, running, pending;
+    private boolean page;
     private final ProgressBar progress;
     private FolderList list;
     private String selected;
@@ -37,35 +39,41 @@ final class FolderPanel extends LinearLayout {
         main=context;
         theme=new Theme(context);
         setOrientation(VERTICAL);
-        label(this,"Folders",21,theme.ink,6).setTypeface(Typeface.DEFAULT_BOLD);
-        pending=label(this,"",15,theme.muted,6);
+        heading=label(this,"Folders",28,theme.ink,0);
+        heading.setTypeface(Typeface.DEFAULT_BOLD);heading.setAccessibilityHeading(true);
+        pending=label(this,"",15,theme.muted,8);
         restart=button("Restart service",true,()->main.command("restart"));
         add(this,restart,8);
-        running=label(this,"",14,theme.muted,6);
+        running=label(this,"",14,theme.muted,8);
         progress=new ProgressBar(context,null,android.R.attr.progressBarStyleHorizontal);
         add(this,progress,4);
-        rows=new LinearLayout(context);rows.setOrientation(VERTICAL);
-        add(this,rows,2);
-        controls=new LinearLayout(context);controls.setOrientation(VERTICAL);
-        controls.setPadding(main.dp(12),0,0,main.dp(10));
-        folder=label(controls,"",15,theme.accent,10);
-        state=label(controls,"",15,theme.muted,6);
-        sync=button("Index now",true,()->HomeIndex.request(selected,"index"));
-        check=button("Check status",false,()->HomeIndex.request(selected,"check"));
-        automatic=button("",false,this::toggleAuto);
-        choose=button("",false,()->pick(CHANGE+index()));
-        local=toggle("Local client can read",true);
-        assistant=toggle("Assistant can read",false);
-        export=button("Export index",false,()->DataFiles.exportIndex(main,current(),index()));
-        load=button("Import index",false,()->DataFiles.importIndex(main,current(),index()));
-        rename=button("Rename",false,this::rename);
-        remove=button("Remove folder",false,this::remove);
-        for(View v:new View[]{sync,check,automatic,choose,local,assistant,export,load,rename,remove})add(controls,v,8);
+        rows=main.card(this,null);
+        actions=new LinearLayout(context);
         add=button("Add folder",false,()->pick(ADD));
-        all=button("Index all folders",false,()->{
+        all=button("Index all",false,()->{
             for(Folder f:list.folders)if(f.tree!=null&&IndexScopes.live(list,f))HomeIndex.request(f.scope,"index");
         });
-        add(this,add,10);add(this,all,8);
+        actions.addView(add,new LayoutParams(0,-2,1));
+        LayoutParams second=new LayoutParams(0,-2,1);second.leftMargin=main.dp(10);
+        actions.addView(all,second);
+        add(this,actions,14);
+        controls=new LinearLayout(context);controls.setOrientation(VERTICAL);
+        add(this,controls,0);
+        folder=label(controls,"",14,theme.muted,4);
+        state=label(controls,"",16,theme.ink,10);
+        sync=button("Index now",true,()->HomeIndex.request(selected,"index"));
+        add(controls,sync,12);
+        LinearLayout access=main.card(controls,null);
+        automatic=toggle(access,"Auto-index",v->toggleAuto());
+        local=toggle(access,"Local client can read",v->access(true,((Switch)v).isChecked()));
+        assistant=toggle(access,"Assistant can read",v->access(false,((Switch)v).isChecked()));
+        LinearLayout more=main.card(controls,null);
+        check=main.row(more,"Check for changes","",()->HomeIndex.request(selected,"check"));
+        choose=main.row(more,"Folder","",()->pick(CHANGE+index()));
+        rename=main.row(more,"Rename","",this::rename);
+        export=main.row(more,"Export index","",()->DataFiles.exportIndex(main,current(),index()));
+        load=main.row(more,"Import index","",()->DataFiles.importIndex(main,current(),index()));
+        remove=main.row(more,"Remove folder","",this::remove);
         tick();
     }
     private void add(LinearLayout parent,View view,int top){
@@ -86,15 +94,27 @@ final class FolderPanel extends LinearLayout {
         b.setText(text);b.setAllCaps(false);b.setTextSize(16);b.setMinHeight(main.dp(50));
         style(b,filled);b.setOnClickListener(v->action.run());return b;
     }
-    private Switch toggle(String text,boolean forLocal){
+    private Switch toggle(LinearLayout group,String text,OnClickListener action){
         Switch s=new Switch(main);
-        s.setText(text);s.setTextSize(16);s.setTextColor(theme.ink);s.setMinHeight(main.dp(48));
+        s.setText(text);s.setTextSize(16);s.setTextColor(theme.ink);s.setMinHeight(main.dp(52));
+        s.setPadding(main.dp(16),0,main.dp(16),0);
         // The tick shows the saved value, so a failed save is visible.
-        s.setOnClickListener(v->{
-            boolean on=s.isChecked();
-            change(l->{Folder f=l.find(selected);if(forLocal)f.local=on;else f.assistant=on;});
-        });
+        s.setOnClickListener(action);
+        group.addView(s,-1,-2);
         return s;
+    }
+    private void access(boolean forLocal,boolean on){
+        change(l->{Folder f=l.find(selected);if(forLocal)f.local=on;else f.assistant=on;});
+    }
+    /** Goes back to the list. False when it is already there. */
+    boolean list(){
+        if(!page)return false;
+        page=false;tick();return true;
+    }
+    String opened(){return page?selected:null;}
+    void open(String scope){
+        if(scope==null||list==null||list.find(scope)==null)return;
+        selected=scope;page=true;tick();main.top();
     }
 
     private Folder current(){return list.find(selected);}
@@ -104,17 +124,13 @@ final class FolderPanel extends LinearLayout {
         catch(IOException e){main.problem(e.getMessage());tick();return false;}
     }
     private void rebuild(){
-        rows.removeAllViews();tabs.clear();
-        if(list.find(selected)==null)selected=list.folders.get(0).scope;
+        rows.removeAllViews();states.clear();
+        if(list.find(selected)==null){selected=list.folders.get(0).scope;page=false;}
         for(Folder f:list.folders){
-            Button tab=button(f.name,f.scope.equals(selected),()->{selected=f.scope;rebuild();tick();});
-            tab.setGravity(Gravity.START|Gravity.CENTER_VERTICAL);
-            tab.setPadding(main.dp(16),0,main.dp(16),0);
-            tab.setSelected(f.scope.equals(selected));
-            tab.setContentDescription(f.name+" folder");
-            tabs.put(f.scope,tab);
-            add(rows,tab,8);
-            if(f.scope.equals(selected))add(rows,controls,0);
+            View line=main.row(rows,f.name,"",()->open(f.scope));
+            TextView value=line.findViewWithTag("value");
+            value.setTextColor(theme.muted);
+            states.put(f.scope,value);
         }
     }
     private void toggleAuto(){
@@ -219,7 +235,7 @@ final class FolderPanel extends LinearLayout {
                 Folder f=new Folder(scope,scope,text);
                 f.tree=uri.toString();
                 l.folders.add(f);
-            })){selected=scope;rebuild();tick();}
+            }))open(scope);
         });
     }
     private void rename(){
@@ -269,7 +285,7 @@ final class FolderPanel extends LinearLayout {
             if(now!=list){list=now;rebuild();}
         }catch(IOException e){
             text(pending,e.getMessage()+". Nothing was changed.");
-            for(View v:new View[]{restart,running,progress,rows,add,all})show(v,false);
+            for(View v:new View[]{restart,running,progress,rows,actions,controls})show(v,false);
             return;
         }
         Folder f=current();
@@ -277,15 +293,20 @@ final class FolderPanel extends LinearLayout {
         String active=HomeIndex.active;
         boolean idle=active==null,files=!Transfer.busy();
         show(pending,needed||!list.removed.isEmpty());
-        text(pending,needed?"Saved. The service uses the new folder settings after a restart. A paired client reconnects by itself.":
+        text(pending,needed?"Restart the service to use the new folder settings.":
             "The next start deletes the index of the removed folder.");
         show(restart,needed);
         enable(restart,idle&&files);
-        String uri=f.tree,name="Not selected";
-        if(uri!=null)try{name=leaf(Uri.parse(uri))+"  ·  Read only";}catch(Exception ignored){}
-        text(folder,"Scope "+f.scope+"  ·  "+name);
+        show(rows,!page);show(actions,!page);show(controls,page);
+        text(heading,page?f.name:"Folders");
+        for(Folder each:list.folders)text(states.get(each.scope),each.tree==null?"Not selected":
+            HomeIndex.message(each.scope).split(" · SKOS")[0]);
+        String uri=f.tree,name="Choose";
+        if(uri!=null)try{name=leaf(Uri.parse(uri));}catch(Exception ignored){}
+        text(choose.findViewWithTag("value"),name);
+        text(folder,"Scope "+f.scope);
         String message=HomeIndex.message(f.scope);
-        text(state,uri==null?"Select this Markdown folder to index its saved files.":
+        text(state,uri==null?"Choose a folder with Markdown files.":
             Engine.active&&!live&&IndexScopes.running()!=null?"Restart the service to use this folder.":
             !HomeIndex.ready()||message.isEmpty()?HomeIndex.status:message);
         show(progress,!idle);show(running,!idle);
@@ -298,8 +319,7 @@ final class FolderPanel extends LinearLayout {
             text(running,(busy==null?active:busy.name)+"  ·  "+elapsed+" s"+(active.equals(selected)?"":"  ·  "+HomeIndex.message(active)));
         }
         boolean primary=list.folders.get(0)==f;
-        text(choose,uri==null?"Choose folder":"Change folder");
-        text(automatic,f.auto?"Disable auto-index":"Enable auto-index");
+        if(automatic.isChecked()!=f.auto)automatic.setChecked(f.auto);
         if(local.isChecked()!=f.local)local.setChecked(f.local);
         if(assistant.isChecked()!=f.assistant)assistant.setChecked(f.assistant);
         text(local,primary?"Local client reads and writes here":"Local client can read");

@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+Version 0.10.3 (25).
+
+- Use three tabs: Memory, Folders and Settings.
+- Open a folder on its own page, and show settings as rows instead of a column of buttons.
+- Remove explanations that only filled the screens.
+
 Version 0.10.1 (23).
 
 - Show short messages in the app design. Failures stay until closed.

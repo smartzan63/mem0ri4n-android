@@ -6,9 +6,7 @@ import android.content.Context;
 import android.content.res.Configuration;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
-import android.graphics.drawable.GradientDrawable;
 import android.view.Window;
-import android.widget.Button;
 
 /** One palette for every surface. Changing it recreates the activity and all its panels. */
 final class Theme {
@@ -46,27 +44,15 @@ final class Theme {
         window.getDecorView().setForceDarkAllowed(false);
     }
 
-    Button selector(Activity activity){
-        float density=activity.getResources().getDisplayMetrics().density;
-        Button button=new Button(activity);
-        button.setAllCaps(false);
-        button.setText("Theme · "+MODES[mode]);
-        button.setContentDescription("Choose theme. Current theme: "+MODES[mode]);
-        button.setTextSize(14);
-        button.setTextColor(ink);
-        button.setMinHeight(Math.round(48*density));
-        GradientDrawable bg=new GradientDrawable();
-        bg.setColor(secondary);
-        bg.setCornerRadius(15*density);
-        button.setBackground(bg);
-        button.setOnClickListener(v->new AlertDialog.Builder(activity)
+    String name(){return MODES[mode];}
+    void choose(Activity activity){
+        new AlertDialog.Builder(activity)
             .setTitle("Theme")
             .setSingleChoiceItems(MODES,mode,(dialog,index)->{
                 dialog.dismiss();
                 if(index==mode)return;
                 activity.getSharedPreferences("prefs",0).edit().putInt("appearance",index).apply();
                 activity.recreate();
-            }).setNegativeButton("Cancel",null).show());
-        return button;
+            }).setNegativeButton("Cancel",null).show();
     }
 }

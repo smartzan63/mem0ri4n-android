@@ -30,7 +30,7 @@ public final class ResourcesPanel extends LinearLayout {
         bg.setColor(palette.card);
         bg.setCornerRadius(dp(15));
         setBackground(bg);
-        TextView heading=text("Resources   ·   Last minute",17,palette.ink);
+        TextView heading=text("CPU and RAM, last minute",17,palette.ink);
         heading.setTypeface(Typeface.DEFAULT_BOLD);
         addView(heading);
         LinearLayout charts=new LinearLayout(context);
@@ -41,7 +41,7 @@ public final class ResourcesPanel extends LinearLayout {
         right.leftMargin=dp(16);
         charts.addView(ram,right);
         addView(charts);
-        scope=text("Start the service to see CPU and memory use.",13,palette.muted);
+        scope=text("",13,palette.muted);
         scope.setPadding(0,dp(9),0,0);
         addView(scope);
     }
@@ -92,11 +92,10 @@ public final class ResourcesPanel extends LinearLayout {
         JSONArray rows=result==null?null:result.optJSONArray("samples");
         cpu.drawRows(rows,1);
         ram.drawRows(rows,2);
-        if(!Engine.active)scope.setText("Start the service to see CPU and memory use.");
+        if(!Engine.active)scope.setText("");
         else if(result==null)scope.setText("Waiting for service counters…");
         else if(rows==null||rows.length()==0)scope.setText("Process counters unavailable.");
-        else scope.setText((result.optBoolean("loaded")?"Model loaded.":"Model unloaded. Wakes on demand.")+
-            (result.optBoolean("app")?"":" App UI excluded."));
+        else scope.setText(result.optBoolean("loaded")?"Model in memory":"Model not in memory");
     }
 
     private final class Series extends LinearLayout {

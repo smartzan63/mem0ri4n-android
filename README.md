@@ -9,9 +9,9 @@ Search your Markdown notes from a coding assistant on the same Android device. T
 This is a source release. [Build and sign the APK](docs/build.md) for an ARM64 phone running Android 10 or later. The default CPU build works without a separate model server. The build downloads the weights once. The installed app can index and search offline.
 
 1. Create a folder. Save a file called `repairs.md` with the sentence “The spare valve is in the blue drawer.”
-2. Open mem0ri4n. Tap Run self-check and wait for it to finish. Tap Start.
-3. Under Folders, tap Choose folder in the first entry and grant read access. Tap Index now. Add folder adds up to 15 more. A new folder needs one tap on Restart service.
-4. Tap Explore memory graph to inspect the index. To search from a client that supports the Model Context Protocol (MCP), use the endpoint shown under Connect a client. Set the `x-api-key` header with Copy local key.
+2. Open mem0ri4n. Under Settings, tap Run self-check and wait for it to finish. Under Memory, tap Start.
+3. Under Folders, open the first entry, tap Folder and grant read access. Tap Index now. Add folder adds up to 15 more. A new folder needs one tap on Restart service.
+4. Under Memory, tap Memory graph to inspect the index. To search from a client that supports the Model Context Protocol (MCP), open Settings and copy the address. Set the `x-api-key` header to the local key.
 5. Call the MCP tool `search` with the arguments below. Look for `repairs.md` in the results.
 
 ```json
